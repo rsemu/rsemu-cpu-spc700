@@ -44,7 +44,7 @@
 //! (*SNES APU SPC700 CPU Overview* and its opcode tables) for the matrix and
 //! the mnemonics. No emulator source of any licence was consulted.
 
-use core::fmt;
+use ::core::fmt;
 
 /// Where an instruction's operand lives.
 ///

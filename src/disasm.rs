@@ -2,7 +2,7 @@
 //! with ([`isa::TABLE`](super::isa::TABLE)); there is no second opcode list.
 //!
 //! ```
-//! use rsemu::cpu::spc700::disasm::disassemble;
+//! use rsemu_cpu_spc700::disasm::disassemble;
 //!
 //! assert_eq!(format!("{}", disassemble(0x0200, &[0xe8, 0x42])), "MOV A,#$42");
 //! assert_eq!(format!("{}", disassemble(0x0200, &[0x8f, 0xaa, 0xf4])), "MOV $f4,#$aa");
@@ -16,7 +16,7 @@
 //! immediate, `dp.b` a bit, `/m.b` a complemented bit; hex is lowercase with a
 //! `$` sigil, and a branch prints its **target**.
 
-use core::fmt;
+use ::core::fmt;
 
 use super::isa::{Insn, Op, Operand, decode};
 
@@ -191,7 +191,7 @@ pub fn disassemble_run(
 /// A one-line-per-opcode dump of the instruction set, for `rsemu describe`.
 #[must_use]
 pub fn describe_isa() -> alloc::string::String {
-    use core::fmt::Write as _;
+    use ::core::fmt::Write as _;
     let mut out = alloc::string::String::new();
     for opcode in 0..=255u8 {
         let d = disassemble(0x0000, &[opcode, 0, 0]);

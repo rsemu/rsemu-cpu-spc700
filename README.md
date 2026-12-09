@@ -1,5 +1,10 @@
 # rsemu-cpu-spc700
 
+[![CI](https://github.com/rsemu/rsemu-cpu-spc700/actions/workflows/ci.yml/badge.svg)](https://github.com/rsemu/rsemu-cpu-spc700/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/rsemu-cpu-spc700.svg)](https://crates.io/crates/rsemu-cpu-spc700)
+[![docs.rs](https://img.shields.io/docsrs/rsemu-cpu-spc700)](https://docs.rs/rsemu-cpu-spc700)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Sony SPC700 CPU core for the rsemu emulator.
 
 Part of [rsemu](https://github.com/rsemu/rsemu), a multiplatform emulator in

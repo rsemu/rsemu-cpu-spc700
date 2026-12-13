@@ -1,5 +1,8 @@
 //! The Sony SPC700 — the SNES audio processor's CPU — as a cycle-accurate
 //! interpreter.
+
+// Keep the summary when this component is disabled. The links below need its API.
+#![cfg(feature = "cpu-spc700")]
 //!
 //! An 8-bit core with a 16-bit address space, three registers (`A`, `X`,
 //! `Y`), an 8-bit stack pointer fixed to page 1, and a direct page that the
@@ -45,7 +48,6 @@
 //! emulator source of any licence was consulted (`CLAUDE.md`, Provenance).
 //! `docs/cpu/spc700.md` has the long form.
 
-#![cfg(feature = "cpu-spc700")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 

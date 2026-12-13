@@ -39,7 +39,7 @@ use super::{Regs, flags};
 /// **Every call is one processor cycle.** That is the whole contract, and it
 /// is what lets one interpreter serve two very different buses: the
 /// standalone `cpu.spc700` device forwards to an
-/// [`AddressSpace`](crate::core::space::AddressSpace), and the S-SMP
+/// [`AddressSpace`](rsemu_core::space::AddressSpace), and the S-SMP
 /// (`dev::snes::apu`) decodes its own sixty-four kilobytes and clocks its
 /// timers and its DSP on every call.
 pub trait Bus {

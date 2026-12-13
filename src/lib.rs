@@ -54,27 +54,6 @@ extern crate alloc;
 /// Package version of this crate, for recording the build alongside a snapshot.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
-// moved out of the rsemu monolith and still names `crate::core::…`,
-// `crate::dev::…` and so on; these resolve those paths to the crates that
-// hold them now. Transitional: the paths can be rewritten to the direct form
-// at leisure.
-#[allow(unused_imports)]
-use rsemu_core as core;
-#[allow(unused_imports)]
-use rsemu_core::host;
-#[allow(unused_imports)]
-use rsemu_core::machine;
-#[allow(unused_imports)]
-pub(crate) mod cpu {
-    pub(crate) use crate as spc700;
-}
-#[allow(unused_imports)]
-pub(crate) mod dev {
-    pub(crate) use rsemu_core::dev::*;
-    pub(crate) use rsemu_core::dt::fdt;
-}
-
 pub mod disasm;
 mod exec;
 pub mod isa;
@@ -88,15 +67,15 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, Initiator, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::registry::Registry;
-use crate::core::sched::{Budget, Consumed, ExitFlag, TickCursor};
-use crate::core::space::{AddressSpace, MemAttrs, RequesterId};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{self, AtomicU32, LockRank, Ordering};
-use crate::core::value::Width;
+use rsemu_core::device::{Device, DeviceClass, Initiator, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::registry::Registry;
+use rsemu_core::sched::{Budget, Consumed, ExitFlag, TickCursor};
+use rsemu_core::space::{AddressSpace, MemAttrs, RequesterId};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{self, AtomicU32, LockRank, Ordering};
+use rsemu_core::value::Width;
 
 pub use exec::{Bus, Core, Mode};
 
@@ -115,7 +94,7 @@ pub use exec::{Bus, Core, Mode};
 /// wiring that must be neither. The owner hands it to the interpreter through
 /// [`Bus::vectored`].
 #[derive(Debug)]
-pub struct Vectors(crate::core::trace::Exceptions);
+pub struct Vectors(rsemu_core::trace::Exceptions);
 
 impl Default for Vectors {
     fn default() -> Vectors {
@@ -130,7 +109,7 @@ impl Vectors {
     /// Counters for every vector, all zero.
     #[must_use]
     pub fn new() -> Vectors {
-        Vectors(crate::core::trace::Exceptions::new(Vectors::BRK + 1))
+        Vectors(rsemu_core::trace::Exceptions::new(Vectors::BRK + 1))
     }
 
     /// Vector `code` was taken (see [`Bus::vectored`]).
@@ -141,7 +120,7 @@ impl Vectors {
 
     /// Every vector taken so far: `tcall.0`…`tcall.15`, then `brk`.
     #[must_use]
-    pub fn report(&self) -> Vec<crate::core::trace::ExceptionCount> {
+    pub fn report(&self) -> Vec<rsemu_core::trace::ExceptionCount> {
         self.0.report(|code| {
             let name = if code == Vectors::BRK {
                 String::from("brk")
@@ -602,14 +581,14 @@ pub static CLASS: DeviceClass = DeviceClass {
 };
 
 /// Register the SPC700 core with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `cpu-spc700`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `cpu-spc700`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("cpu-spc700", crate::VERSION, |c| {
         c.add_classes(register_classes, bind, [schema()])
     })
@@ -629,14 +608,14 @@ pub fn register_classes(reg: &mut Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| Ok(Arc::new(Spc700::from_props(props)?)))
 }
 
 /// What the validator should know about `cpu.spc700`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS.name).prop(PropSchema::new("engine", ValueKind::Str).values(&["interp"]))
 }
 
@@ -645,7 +624,7 @@ impl Device for Spc700 {
         &CLASS
     }
 
-    fn exceptions(&self) -> Option<Vec<crate::core::trace::ExceptionCount>> {
+    fn exceptions(&self) -> Option<Vec<rsemu_core::trace::ExceptionCount>> {
         Some(self.vectors.report())
     }
 
@@ -697,8 +676,8 @@ impl Initiator for Spc700 {
     }
 }
 
-impl crate::machine::Instance for Spc700 {
-    fn bind(&self, ctx: &crate::machine::BindCtx<'_>) -> Result<()> {
+impl rsemu_core::machine::Instance for Spc700 {
+    fn bind(&self, ctx: &rsemu_core::machine::BindCtx<'_>) -> Result<()> {
         let space = ctx.space().ok_or_else(|| Error::Config {
             at: String::from(ctx.path()),
             message: String::from("an SPC700 needs an address space to fetch from (`space = ...`)"),

@@ -6,10 +6,10 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, ResetKind};
-use crate::core::props::Props;
-use crate::core::space::{AddressSpace, RamStore, Region};
-use crate::core::state::{ChunkWriter, MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::device::{Device, ResetKind};
+use rsemu_core::props::Props;
+use rsemu_core::space::{AddressSpace, RamStore, Region};
+use rsemu_core::state::{ChunkWriter, MachineShape, Migrations, StateReader, StateWriter};
 
 use super::{Mode, Regs, Spc700, flags};
 
@@ -151,7 +151,7 @@ fn the_disassembler_reads_without_side_effects() {
 /// apart from `TCALL 0`, whose vector it shares. The reset is not counted.
 #[test]
 fn every_software_vector_is_counted_once_for_the_exc_channel() {
-    let _exc = crate::core::trace::counting_exceptions();
+    let _exc = rsemu_core::trace::counting_exceptions();
     // TCALL 0 to $0300, TCALL 3 to $0400, BRK to $0300, TCALL 3 again.
     let (cpu, ram) = cpu_with(&[0x01]);
     ram.write_u8(0x0300, 0x31).unwrap();
